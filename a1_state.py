@@ -6,7 +6,7 @@ Coursework 001 for: CMP-6058A Artificial Intelligence
 
 Includes a State class for Task 1
 
-@author: <group number> (<your ID>, <partner ID>, <partner ID>, <partner ID>)
+@author: <B07> (100475742, 100174060, 100464504, 100481021)
 @date:   13/10/2026
 """
 
