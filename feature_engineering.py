@@ -13,6 +13,8 @@ import numpy as np
 from sklearn.ensemble import RandomForestClassifier
 import matplotlib.pyplot as plt
 
+plt.rcParams.update({"font.size": 16})
+
 df = pd.read_csv("cleaned_landmarks.csv")
 
 tips = {"thumb": 4, "index": 8, "middle": 12, "ring": 16, "pinky": 20}
@@ -52,10 +54,11 @@ print("Top 15 most important features:")
 print(importance.head(15))
 
 # top 15 features by importance (plot)
-importance.head(15).plot(kind="bar")
+importance.head(15).plot(kind="barh", figsize=(10, 7))
+plt.gca().invert_yaxis()  # most important feature at top
 plt.title("Top 15 most important features")
-plt.xlabel("Feature")
-plt.ylabel("Importance")
+plt.xlabel("Importance")
+plt.ylabel("Feature")
 plt.tight_layout()
 plt.savefig("feature_importance.png")
 plt.show()

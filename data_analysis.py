@@ -11,6 +11,8 @@ Task 6 Data analysis: describes the raw landmark data from Task 5
 import pandas as pd
 import matplotlib.pyplot as plt
 
+plt.rcParams.update({"font.size": 16})
+
 df = pd.read_csv("hand_landmarks.csv")
 
 # dataset size and class distribution
@@ -51,6 +53,7 @@ plt.savefig("class_distribution.png")
 plt.show()
 
 # spread of x,y,z coordinates (2nd plot)
+plt.figure()
 plt.boxplot([x_cols.values.flatten(), y_cols.values.flatten(), z_cols.values.flatten()],tick_labels=["x", "y", "z"])
 plt.title("Range of landmark coordinates")
 plt.ylabel("Value")
