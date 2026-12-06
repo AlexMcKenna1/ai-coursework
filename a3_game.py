@@ -455,7 +455,7 @@ class HingerGui:
 
 
 if __name__ == "__main__":
-    # tester()
+    tester()
     root = tk.Tk()
     start_state = State([[1, 1, 0, 0, 1],
                          [1, 1, 0, 0, 0],
