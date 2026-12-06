@@ -59,7 +59,7 @@ def get_models():
     # KNN model as imported from knn.py using wrapper class
     model_dict = {"KNN": (
         KNNWrapper(),
-        {"k": [1, 3, 4, 7, 11],
+        {"k": [1, 3, 5, 7, 11],
          "metric": ["euclidean", "manhattan"]},
     ),
     # Decision tree model, compares Gini vs entropy
