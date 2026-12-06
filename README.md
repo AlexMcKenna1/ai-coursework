@@ -1,10 +1,12 @@
 # ai-coursework
 
-Each group member must take 10 pictures of each ASL alphabet sign.
+NOTE: Python version 3.12 is needed to run the webcam implementation file (a3_advGame.py) 
 
-Name each file in this format:
-{Student ID}_ {ASL Letter} _{picture number}
+To run any of the associated test harnesses, run the corresponding file directly.
 
-Need to make a separate folder for each letter
+To run the GUI to play the game, run a3_game.py and a tkinter window will open.
 
-Academic Poster link - https://ueanorwich-my.sharepoint.com/:p:/r/personal/yra24smu_uea_ac_uk/Documents/Group%20B07%20Academic%20Poster.pptx?d=w9c3d081008b049adb7f7e34111f60058&csf=1&web=1&e=hSuOet
+To retrain and fit the learning algorithms (part 7), run training_and_optimisation.py - this will also produce associated graphs and csv files comparing the models.
+
+To run the main webcam loop of the game, run a3_advGame.py and ensure your webcam is on (or alternatively you can play via inputting letters).
+When the file is run, close the first window that appears. Then, the main game loop will start in the terminal and allow you to input a letter by pressing "enter" on your keyboard to take a snapshot of the webcam.
