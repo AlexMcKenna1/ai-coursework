@@ -184,4 +184,3 @@ def tester():  # main test harness
 if __name__ == "__main__":
     tester()
 
-# TODO 1.7 Add utility and helper functions wwhere needed
