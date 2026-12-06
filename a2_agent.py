@@ -1,14 +1,16 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
 Hinger Project
 Coursework 001 for: CMP-6058A Artificial Intelligence
 
-Includes a Agent class for Task 2
+Includes an Agent class for Task 2
 
 @author: <B07> (100475742, 100174060, 100464504, 100481021)
 @date:   22/10/2026
 """
 
-from a1_state import State 
+from a1_state import State, ROWS, COLS
 import time
 import math
 import random
@@ -27,101 +29,18 @@ class _MCTSNode:
         self.visits = 0
         self.total_reward = 0.0
         
-class Agent: 
+class Agent:
 
-    def __init__(self, name="B07"): 
+    def __init__(self, name="B07"):
         self.name = name
         self.modes = ["minimax", "alphabeta", "mcts"]
-        self.nodes = 0  #counts how many boards the agent looks at
+        self.nodes = 0  # counts how many boards the agent looks at
 
-    def __str__(self): #What print(agent) will show
+    def __str__(self):  # what print(agent) will show
         return f"Agent {self.name} | modes: {', '.join(self.modes)}"
 
-    def _legal_moves(self, state): # returns a list of every leter allowed to play
-        moves = []
-
-        for row in range(5): #go down the rows 
-            for col in range(5): #in each row, go across the coloums
-                if state.grid[row][col] > 0:
-                    letter = chr(ord("A") + row * 5 + col) #turns the sqaure into its letter 
-                    moves.append(letter) 
-
-        return moves 
-    
-    def _move_cost(self, state, letter):
-        row, col = state.letter_to_cell(letter)
-        cost = 0
-
-        for dr in (-1, 0, 1):
-            for dc in (-1, 0, 1):
-                if dr == 0 and dc == 0:
-                    continue
-                r = row + dr
-                c = col + dc
-                if 0 <= r < 5 and 0 <= c < 5 and state.grid[r][c] > 0:
-                    cost += 1
-
-
-        return cost
-
-    def _is_hinger(self, state, letter): 
-        row, col = state.letter_to_cell(letter)
-
-        if state.grid[row][col] != 1:   # hingers must have exactly 1 counter
-            return False
-
-        test_board = State(state.grid)  #photocopy the board (a1_state copies the grid)
-        test_board.grid[row][col] = 0   
-
-        return test_board.numRegions() > state.numRegions()  
-    
-    def _points(self, state, letter):  #how many points this move earns (it can be negative)
-        bonus = 100 if self._is_hinger(state, letter) else 0   
-        return bonus - self._move_cost(state, letter)         
-
-    def _play(self, state, letter):  # makes the move on a COPY and returns the new board
-        new_board = State(state.grid)  
-        new_board.move(letter)         
-        return new_board
-
-    def _minimax(self, state, depth, my_turn, gap):  # returns the best gap reachable from this point
-        self.nodes += 1  
-        moves = self._legal_moves(state)
-
-        if depth == 0 or not moves:  
-            return gap
-
-        if my_turn:  
-            best = float("-inf")  # start at minus infinity
-            for letter in moves:
-                new_gap = gap + self._points(state, letter)  
-                result = self._minimax(self._play(state, letter), depth - 1, False, new_gap)
-                best = max(best, result)  
-            return best
-
-        else:  
-            best = float("inf")   #start at plus infinity
-            for letter in moves:
-                new_gap = gap - self._points(state, letter)  
-                result = self._minimax(self._play(state, letter), depth - 1, True, new_gap)
-                best = min(best, result)  
-            return best
-
-    def _best_move_minimax(self, state, depth):  
-        best_letter = None
-        best_score = float("-inf")
-
-        for letter in self._legal_moves(state):
-            first_points = self._points(state, letter)  
-            score = self._minimax(self._play(state, letter), depth - 1, False, first_points)  
-            if score > best_score:  
-                best_score = score
-                best_letter = letter
-
-        return best_letter
-
-    def next_move(self, state, mode="alphabeta", depth=3, iterations=300):  
-        if mode not in self.modes:  
+    def next_move(self, state, mode="alphabeta", depth=3, iterations=300):  # returns the letter the agent wants to play
+        if mode not in self.modes:
             raise ValueError("Unknown mode: " + str(mode))
 
         if not self._legal_moves(state):  # empty board means no move possible
@@ -132,42 +51,124 @@ class Agent:
         if mode == "mcts":
             return self._best_move_mcts(state, iterations)
 
-        return self._best_move_alphabeta(state, depth) 
+        return self._best_move_alphabeta(state, depth)
 
-    def _alphabeta(self, state, depth, my_turn, gap, alpha, beta):  
-        self.nodes += 1  
+    def _legal_moves(self, state):  # returns a list of every leter allowed to play
+        moves = []
+
+        for row in range(ROWS):  # go down the rows
+            for col in range(COLS):  # in each row, go across the coloums
+                if state.grid[row][col] > 0:
+                    letter = chr(ord("A") + row * COLS + col)  # turns the sqaure into its letter
+                    moves.append(letter)
+
+        return moves
+
+    def _move_cost(self, state, letter):  # cost = number of active squares around this one
+        row, col = state.letter_to_cell(letter)
+        cost = 0
+
+        for dr in (-1, 0, 1):
+            for dc in (-1, 0, 1):
+                if dr == 0 and dc == 0:  # skip the square itself
+                    continue
+                r = row + dr
+                c = col + dc
+                if 0 <= r < ROWS and 0 <= c < COLS and state.grid[r][c] > 0:
+                    cost += 1
+
+        return cost
+
+    def _is_hinger(self, state, letter):  # true if removing this counter splits a region
+        row, col = state.letter_to_cell(letter)
+
+        if state.grid[row][col] != 1:  # hingers must have exactly 1 counter
+            return False
+
+        test_board = State(state.grid)  # photocopy the board (a1_state copies the grid)
+        test_board.grid[row][col] = 0
+
+        return test_board.numRegions() > state.numRegions()
+
+    def _points(self, state, letter):  # how many points this move earns (it can be negative)
+        bonus = 100 if self._is_hinger(state, letter) else 0
+        return bonus - self._move_cost(state, letter)
+
+    def _play(self, state, letter):  # makes the move on a COPY and returns the new board
+        new_board = State(state.grid)
+        new_board.move(letter)
+        return new_board
+
+    def _minimax(self, state, depth, my_turn, gap):  # returns the best gap reachable from this point
+        self.nodes += 1
         moves = self._legal_moves(state)
 
-        if depth == 0 or not moves: 
+        if depth == 0 or not moves:
             return gap
 
-        if my_turn:  
+        if my_turn:
+            best = float("-inf")  # start at minus infinity
+            for letter in moves:
+                new_gap = gap + self._points(state, letter)
+                result = self._minimax(self._play(state, letter), depth - 1, False, new_gap)
+                best = max(best, result)
+            return best
+
+        else:
+            best = float("inf")  # start at plus infinity
+            for letter in moves:
+                new_gap = gap - self._points(state, letter)
+                result = self._minimax(self._play(state, letter), depth - 1, True, new_gap)
+                best = min(best, result)
+            return best
+
+    def _best_move_minimax(self, state, depth):  # tries each first move and keeps the one with the best minimax gap
+        best_letter = None
+        best_score = float("-inf")
+
+        for letter in self._legal_moves(state):
+            first_points = self._points(state, letter)
+            score = self._minimax(self._play(state, letter), depth - 1, False, first_points)
+            if score > best_score:
+                best_score = score
+                best_letter = letter
+
+        return best_letter
+
+    def _alphabeta(self, state, depth, my_turn, gap, alpha, beta):  # same as minimax but skips branches that cant change the answer
+        self.nodes += 1
+        moves = self._legal_moves(state)
+
+        if depth == 0 or not moves:
+            return gap
+
+        if my_turn:
             best = float("-inf")
             for letter in moves:
                 new_gap = gap + self._points(state, letter)
                 result = self._alphabeta(self._play(state, letter), depth - 1, False, new_gap, alpha, beta)
                 best = max(best, result)
-                alpha = max(alpha, best)  
-                if alpha >= beta:       
-                    break                 
+                alpha = max(alpha, best)
+                if alpha >= beta:
+                    break
             return best
 
-        else:  
+        else:
             best = float("inf")
             for letter in moves:
                 new_gap = gap - self._points(state, letter)
                 result = self._alphabeta(self._play(state, letter), depth - 1, True, new_gap, alpha, beta)
                 best = min(best, result)
-                beta = min(beta, best)    
-                if alpha >= beta:         
-                    break                 
+                beta = min(beta, best)
+                if alpha >= beta:
+                    break
             return best
 
-    def _best_move_alphabeta(self, state, depth):  
+    def _best_move_alphabeta(self, state, depth):  # tries each first move using alpha-beta and keeps the best
         best_letter = None
         best_score = float("-inf")
-        alpha = float("-inf")  
-        beta = float("inf")   
+        alpha = float("-inf")
+        beta = float("inf")
 
         for letter in self._legal_moves(state):
             first_points = self._points(state, letter)
@@ -175,7 +176,7 @@ class Agent:
             if score > best_score:
                 best_score = score
                 best_letter = letter
-            alpha = max(alpha, best_score)  
+            alpha = max(alpha, best_score)
 
         return best_letter
 
